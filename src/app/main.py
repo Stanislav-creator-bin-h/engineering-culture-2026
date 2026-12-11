@@ -1,10 +1,10 @@
-"""HTTP-шар сервісу: чотири ендпойнти і нічого зайвого."""
+"""HTTP-шар сервісу: ендпойнти роботи зі знахідками."""
 
 from fastapi import FastAPI, HTTPException
 
 from app import __version__
 from app.config import settings
-from app.models import Item, ItemCreate
+from app.models import Item, ItemCreate, ItemStatus, ItemUpdate
 from app.storage import storage
 
 app = FastAPI(title=settings.app_name, version=__version__)
@@ -19,8 +19,22 @@ def health() -> dict[str, str]:
 
 
 @app.get("/items", response_model=list[Item])
-def list_items() -> list[Item]:
-    return storage.list_all()
+def list_items(
+    status: ItemStatus | None = None,
+    q: str | None = None,
+    sort: str = "created_at",
+) -> list[Item]:
+    newest_first = sort.startswith("-")
+    field = sort.lstrip("-")
+    if field != "created_at":
+        raise HTTPException(status_code=422, detail="Сортувати можна лише за created_at")
+    items = storage.list_all()
+    if status is not None:
+        items = [item for item in items if item.status == status]
+    if q:
+        needle = q.casefold()
+        items = [item for item in items if needle in item.title.casefold()]
+    return sorted(items, key=lambda item: item.created_at, reverse=newest_first)
 
 
 @app.post("/items", response_model=Item, status_code=201)
@@ -33,6 +47,14 @@ def create_item(payload: ItemCreate) -> Item:
 @app.get("/items/{item_id}", response_model=Item)
 def get_item(item_id: int) -> Item:
     item = storage.get(item_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Запис не знайдено")
+    return item
+
+
+@app.patch("/items/{item_id}", response_model=Item)
+def update_item(item_id: int, payload: ItemUpdate) -> Item:
+    item = storage.update(item_id, payload)
     if item is None:
         raise HTTPException(status_code=404, detail="Запис не знайдено")
     return item
