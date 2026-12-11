@@ -1,57 +1,89 @@
 """Розрахунок вартості замовлення.
 
-Модуль дістався разом із проєктом від попередньої команди. Він працює: тести
-в `tests/legacy/` фіксують його поточну поведінку. Рефакторити цей модуль ви
-будете на ЛР3, і ті самі тести мають лишитись зеленими без жодної правки.
+Модуль дістався разом із проєктом від попередньої команди і відрефакторений
+без зміни зовнішньої поведінки.
 """
 
+BULK_QUANTITY_THRESHOLD = 10
+BULK_DISCOUNT_RATE = 0.05
 
-def calculate_order_total(items, customer_type, promo_code, region):
-    total = 0
+HIGH_ORDER_THRESHOLD = 1000
+MID_ORDER_THRESHOLD = 500
+CUSTOMER_DISCOUNTS: dict[str, tuple[float, float]] = {
+    "regular": (0.10, 0.05),
+    "vip": (0.15, 0.10),
+    "staff": (0.20, 0.15),
+}
+
+PROMO_WELCOME_CODE = "WELCOME"
+PROMO_WELCOME_RATE = 0.05
+PROMO_SPRING_CODE = "SPRING"
+PROMO_SPRING_THRESHOLD = 300
+PROMO_SPRING_DISCOUNT = 50
+
+FREE_DELIVERY_THRESHOLD = 800
+NATIONAL_DELIVERY_FEE = 60
+INTERNATIONAL_DISCOUNT_DELIVERY = 100
+INTERNATIONAL_STANDARD_DELIVERY = 150
+
+
+def _calculate_subtotal(items: list[dict[str, float | int]]) -> float:
+    """Обчислює суму позицій з урахуванням гуртової знижки від 10 одиниць."""
+    total = 0.0
     for item in items:
-        if item["quantity"] > 0:
-            if item["price"] > 0:
-                line = item["price"] * item["quantity"]
-                if item["quantity"] >= 10:
-                    line = line - line * 0.05
-                total = total + line
+        quantity = item["quantity"]
+        price = item["price"]
+        if quantity <= 0 or price <= 0:
+            continue
+        line = price * quantity
+        if quantity >= BULK_QUANTITY_THRESHOLD:
+            line -= line * BULK_DISCOUNT_RATE
+        total += line
+    return total
 
-    if customer_type == "regular":
-        if total > 1000:
-            total = total - total * 0.1
-        elif total > 500:
-            total = total - total * 0.05
-    elif customer_type == "vip":
-        if total > 1000:
-            total = total - total * 0.15
-        elif total > 500:
-            total = total - total * 0.1
-    elif customer_type == "staff":
-        if total > 1000:
-            total = total - total * 0.2
-        elif total > 500:
-            total = total - total * 0.15
 
-    if promo_code == "WELCOME":
-        total = total - total * 0.05
-    if promo_code == "SPRING":
-        if total > 300:
-            total = total - 50
+def _apply_customer_discount(total: float, customer_type: str) -> float:
+    """Застосовує рівневу знижку залежно від типу клієнта та суми."""
+    rates = CUSTOMER_DISCOUNTS.get(customer_type)
+    if rates is None:
+        return total
+    high_rate, mid_rate = rates
+    if total > HIGH_ORDER_THRESHOLD:
+        return total - total * high_rate
+    if total > MID_ORDER_THRESHOLD:
+        return total - total * mid_rate
+    return total
 
+
+def _apply_promo_code(total: float, promo_code: str | None) -> float:
+    """Застосовує промокод, якщо умови акції виконані."""
+    if promo_code == PROMO_WELCOME_CODE:
+        return total - total * PROMO_WELCOME_RATE
+    if promo_code == PROMO_SPRING_CODE and total > PROMO_SPRING_THRESHOLD:
+        return total - PROMO_SPRING_DISCOUNT
+    return total
+
+
+def _calculate_delivery(total: float, region: str) -> float:
+    """Повертає вартість доставки залежно від регіону та суми після знижок."""
     if region == "local":
-        delivery = 0
-    elif region == "national":
-        if total > 800:
-            delivery = 0
-        else:
-            delivery = 60
-    else:
-        if total > 800:
-            delivery = 100
-        else:
-            delivery = 150
+        return 0.0
+    if region == "national":
+        return 0.0 if total > FREE_DELIVERY_THRESHOLD else NATIONAL_DELIVERY_FEE
+    if total > FREE_DELIVERY_THRESHOLD:
+        return INTERNATIONAL_DISCOUNT_DELIVERY
+    return INTERNATIONAL_STANDARD_DELIVERY
 
-    total = total + delivery
-    if total < 0:
-        total = 0
-    return round(total, 2)
+
+def calculate_order_total(
+    items: list[dict[str, float | int]],
+    customer_type: str,
+    promo_code: str | None,
+    region: str,
+) -> float:
+    """Розраховує фінальну суму замовлення зі знижками, промокодом і доставкою."""
+    total = _calculate_subtotal(items)
+    total = _apply_customer_discount(total, customer_type)
+    total = _apply_promo_code(total, promo_code)
+    total += _calculate_delivery(total, region)
+    return round(max(0.0, total), 2)
