@@ -2,7 +2,7 @@
 
 ## Статус
 
-Прийнято, https://github.com/Stanislav-creator-bin-h/engineering-culture-2026/pull/2
+Прийнято, https://github.com/Stanislav-creator-bin-h/engineering-culture-2026/pull/1
 
 ## Контекст
 
