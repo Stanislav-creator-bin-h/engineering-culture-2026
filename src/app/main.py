@@ -51,6 +51,7 @@ def list_items(
         needle = q.casefold()
         items = [item for item in items if needle in item.title.casefold()]
     response.headers["X-Total-Count"] = str(len(items))
+    print(f"Пагінація знахідок: limit={limit}, offset={offset}, total={len(items)}")
     ordered = sorted(items, key=lambda item: item.created_at, reverse=newest_first)
     return ordered[offset : offset + min(limit, 100)]
 
