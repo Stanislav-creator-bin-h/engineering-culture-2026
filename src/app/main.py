@@ -1,6 +1,6 @@
 """HTTP-шар сервісу: ендпойнти роботи зі знахідками."""
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query, Response
 
 from app import __version__
 from app.config import settings
@@ -18,11 +18,27 @@ def health() -> dict[str, str]:
     return {"status": "ok", "version": __version__}
 
 
-@app.get("/items", response_model=list[Item])
+@app.get(
+    "/items",
+    response_model=list[Item],
+    responses={
+        200: {
+            "headers": {
+                "X-Total-Count": {
+                    "description": "Кількість записів після фільтрації та пошуку, до пагінації.",
+                    "schema": {"type": "integer"},
+                }
+            }
+        }
+    },
+)
 def list_items(
+    response: Response,
     status: ItemStatus | None = None,
     q: str | None = None,
     sort: str = "created_at",
+    limit: int = Query(default=20, ge=0),
+    offset: int = Query(default=0, ge=0),
 ) -> list[Item]:
     newest_first = sort.startswith("-")
     field = sort.lstrip("-")
@@ -34,7 +50,9 @@ def list_items(
     if q:
         needle = q.casefold()
         items = [item for item in items if needle in item.title.casefold()]
-    return sorted(items, key=lambda item: item.created_at, reverse=newest_first)
+    response.headers["X-Total-Count"] = str(len(items))
+    ordered = sorted(items, key=lambda item: item.created_at, reverse=newest_first)
+    return ordered[offset : offset + min(limit, 100)]
 
 
 @app.post("/items", response_model=Item, status_code=201)
