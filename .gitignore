@@ -10,6 +10,8 @@ build/
 dist/
 .coverage
 htmlcov/
+lr06-evidence/
 .DS_Store
 .idea/
 .vscode/
+.local-lr67/
