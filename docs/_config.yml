@@ -1,0 +1,9 @@
+title: Бюро знахідок
+lang: uk
+url: https://stanislav-creator-bin-h.github.io
+baseurl: /engineering-culture-2026
+markdown: kramdown
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | default: site.title | escape }}</title>
+  <style>
+    body { max-width: 960px; margin: 32px auto; padding: 0 24px; color: #19232b; font: 17px/1.65 system-ui, sans-serif; }
+    a { color: #0759a5; } header { border-bottom: 1px solid #ccd5dc; padding-bottom: 16px; }
+    pre { background: #f2f5f7; padding: 16px; overflow: auto; } code { font-size: .9em; }
+    table { border-collapse: collapse; width: 100%; } td, th { border: 1px solid #ccd5dc; padding: 8px; text-align: left; }
+    h1, h2, h3 { line-height: 1.25; } h2 { margin-top: 36px; }
+  </style>
+</head>
+<body>
+  <header><a href="{{ '/' | relative_url }}">Бюро знахідок · документація</a></header>
+  <main>{{ content }}</main>
+</body>
+</html>
