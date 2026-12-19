@@ -48,6 +48,7 @@ docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/stanislav-creator-bin-h/engineeri
 - `POST /items` — створення (201).
 - `GET /items/{id}`, `PATCH /items/{id}`, `DELETE /items/{id}` — робота з записом.
 - `GET /metrics` — лічильники запитів/5xx, коди відповідей та серверний p95.
+- `GET /reports/summary`, `GET /reports/export.csv` — звіти за записами.
 - `GET /summary` — текстове зведення з заголовком `X-Internal-Key`.
 
 Фільтрація і пошук виконуються перед сортуванням та пагінацією.
