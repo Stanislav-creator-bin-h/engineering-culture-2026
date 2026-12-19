@@ -5,7 +5,7 @@ layout: default
 
 ## Статус
 
-Accepted, 2026-12-18. PR: буде додано після відкриття PR документації.
+Accepted, 2026-12-18. PR: https://github.com/Stanislav-creator-bin-h/engineering-culture-2026/pull/46.
 
 ## Контекст
 
