@@ -18,6 +18,9 @@ Linux/WSL: `APP_ENV=local make run`.
 
 ## Де логи
 
+JSON у stderr: ts, level, event, request_id, method, path, status, duration_ms.
+`python tools/healthcheck.py http://127.0.0.1:8000` — код 0.
+`curl.exe -fsS http://127.0.0.1:8000/metrics` — requests_total, errors_total, status_codes, duration_ms_p95.
 stdout/stderr процесу. Для контейнера: `docker logs --tail 100 lost-found`.
 Логи не комітити; локально перенаправляти обидва потоки в service.log.
 

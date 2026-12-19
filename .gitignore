@@ -15,6 +15,9 @@ lr06-evidence/
 .idea/
 .vscode/
 .local-lr67/
+*.log
+exports/
+lr12-evidence/
 _site/
 .jekyll-cache/
 .jekyll-metadata
