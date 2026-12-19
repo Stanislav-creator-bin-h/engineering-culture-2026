@@ -33,3 +33,19 @@ docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/stanislav-creator-bin-h/engineeri
 ```
 
 Спочатку зупинити попередній процес, який займає порт 8000.
+
+
+## Відповіді 500 після оновлення вікна
+
+Знайти винятки у структурованому лозі:
+
+```powershell
+Get-Content service.log | ForEach-Object { try { $_ | ConvertFrom-Json -ErrorAction Stop } catch {} } | Where-Object { $_.status -ge 500 }
+python tools/healthcheck.py http://127.0.0.1:8000
+python tools/load.py --seconds 120
+```
+
+ZeroDivisionError у RecentWindow після 90 с: спершу прибрати виклик
+window.observe зі storage.list_all через окремий fix PR, перезапустити процес.
+Після відновлення /health має дати 200, а навантаження довше 90 с — жодного 500.
+Сам /health не доводить справність /items. Не перезаписувати incident.log.
