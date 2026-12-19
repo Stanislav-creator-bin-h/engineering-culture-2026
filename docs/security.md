@@ -126,7 +126,7 @@ Dependency graph і Dependabot alerts увімкнені на скриншота
 ## Знахідка OWASP
 
 **A06:2025 Insecure Design**: `description` у моделях `ItemCreate` і
-`ItemUpdate` у `src/app/models.py` не мав верхньої межі.
+`ItemUpdate` у `src/app/models.py` не мав верхньої межі. Поточні місця виправлення: `src/app/models.py:17` (`ItemCreate.description`) і `src/app/models.py:23` (`ItemUpdate.description`).
 POST/PATCH могли зберігати надмірний текст у спільній пам'яті процесу.
 [PR #41](https://github.com/Stanislav-creator-bin-h/engineering-culture-2026/pull/41) додав `Field(max_length=2000)` в обох моделях.
 
