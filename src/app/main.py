@@ -1,9 +1,12 @@
 """HTTP-шар сервісу: ендпойнти роботи зі знахідками."""
 
 from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import __version__
 from app.config import settings
+from app.errors import public_http_error, validation_error
 from app.models import Item, ItemCreate, ItemStatus, ItemUpdate
 from app.observability import event, metrics, observe_request
 from app.reports import router as reports_router
@@ -16,6 +19,8 @@ app.include_router(summary_router)
 app.include_router(reports_router)
 
 app.middleware("http")(observe_request)
+app.add_exception_handler(RequestValidationError, validation_error)
+app.add_exception_handler(StarletteHTTPException, public_http_error)
 event("service.start", app_env=settings.app_env)
 
 
